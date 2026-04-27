@@ -1,0 +1,81 @@
+{
+  "field_states": [
+    {
+      "name": "トリックルーム",
+      "category": "field",
+      "effect": "素早さの低いポケモンから行動する"
+    },
+    {
+      "name": "おいかぜ状態",
+      "category": "field",
+      "effect": "味方の素早さが2倍になる"
+    },
+    {
+      "name": "リフレクター状態",
+      "category": "field",
+      "effect": "物理技で受けるダメージを半減（ダブルでは2/3）"
+    },
+    {
+      "name": "ひかりのかべ状態",
+      "category": "field",
+      "effect": "特殊技で受けるダメージを半減（ダブルでは2/3）"
+    },
+    {
+      "name": "オーロラベール状態",
+      "category": "field",
+      "effect": "物理・特殊の両方のダメージを半減（ダブルでは2/3）"
+    },
+    {
+      "name": "ステルスロック状態",
+      "category": "field",
+      "effect": "交代時に最大HPの1/8ダメージ（タイプ相性で変動）"
+    },
+    {
+      "name": "まきびし状態",
+      "category": "field",
+      "effect": "交代時にダメージ（重ねがけで増加、飛行・ふゆう無効）"
+    },
+    {
+      "name": "どくびし状態",
+      "category": "field",
+      "effect": "交代時にどく付与（2回で猛毒、飛行・ふゆう無効）"
+    },
+    {
+      "name": "エレキフィールド状態",
+      "type": "electric",
+      "effects": {
+        "electric_power_multiplier": 1.3,
+        "sleep_prevention": true,
+        "target": "地面にいるポケモンのみ適用"
+      }
+    },
+    {
+      "name": "サイコフィールド状態",
+      "type": "psychic",
+      "effects": {
+        "psychic_power_multiplier": 1.3,
+        "priority_block": true,
+        "target": "地面にいるポケモンのみ適用"
+      }
+    },
+    {
+      "name": "グラスフィールド状態",
+      "type": "grass",
+      "effects": {
+        "grass_power_multiplier": 1.3,
+        "heal_per_turn": "max_hp/16",
+        "target": "地面にいるポケモンのみ適用"
+      }
+    },
+    {
+      "name": "ミストフィールド状態",
+      "type": "misty",
+      "effects": {
+        "dragon_power_multiplier": 0.5,
+        "status_prevention": true,
+        "confusion_prevention": true,
+        "target": "地面にいるポケモンのみ適用"
+      }
+    }
+  ]
+}

@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+
+
+
+<html lang="ja">
+
+
+
+<head>
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" charset="UTF-8">
+
+
+
+ <title>素早さ計算機</title>
+
+
+
+ <style>
+  body {
+    font-family: sans-serif;
+    background: #f5f5f5;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+  }
+
+  h2 {
+    text-align: center;
+  }
+
+  label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+  }
+
+  input {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+  }
+
+  .button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .toggle-btn {
+    padding: 8px 12px;
+    border: 1px solid #333;
+    border-radius: 5px;
+    cursor: pointer;
+    background: #eee;
+  }
+
+  .toggle-btn.active {
+    background: #4CAF50;
+    color: white;
+  }
+
+  .result {
+    margin-top: 20px;
+    padding: 10px;
+    background: #fafafa;
+    border: 1px solid #ddd;
+  }
+  @media screen and (max-width: 600px) {
+  body {
+    padding: 10px;
+  }
+
+  .container {
+    max-width: 100%;
+    padding: 15px;
+    border-radius: 0;
+  }
+
+  h2 {
+    font-size: 18px;
+  }
+
+  input {
+    font-size: 16px;
+    padding: 10px;
+  }
+
+  .button-group {
+    gap: 6px;
+  }
+
+  .toggle-btn {
+    flex: 1 1 45%;
+    text-align: center;
+    font-size: 14px;
+    padding: 10px;
+  }
+
+  .calc-btn {
+    font-size: 18px;
+    padding: 14px;
+  }
+
+  .result {
+    font-size: 15px;
+  }
+}
+.toggle-btn {
+  min-height: 44px; /* 指で押しやすいサイズ */
+}
+
+body {
+  background: linear-gradient(135deg, #a8e063, #56ab2f);
+}
+
+.container {
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+label {
+  background: #4CAF50;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 8px;
+  display: inline-block;
+}
+.toggle-btn {
+  background: #f0f0f0;
+  border: 2px solid #ccc;
+  border-radius: 12px;
+  transition: all 0.2s;
+}
+
+.toggle-btn.active {
+  background: linear-gradient(135deg, #4CAF50, #2e7d32);
+  color: white;
+  border-color: #2e7d32;
+  transform: scale(1.05);
+}.calc-btn {
+  background: linear-gradient(135deg, #ff9800, #f57c00);
+  font-size: 18px;
+  letter-spacing: 2px;
+}.result {
+  background: #222;
+  color: #00ffcc;
+  font-family: monospace;
+  border-radius: 10px;
+  border: 2px solid #00ffcc;
+}
+ </style>
+</head>
+
+
+
+<body>
+ <div class="container">
+ <h2>＜素早さ計算機＞</h2>
+
+
+
+
+
+ <label>相手ポケモン</label>
+ <input type="text" id="num1" list="pokemonList" placeholder="名前を入力">
+ <div id="result1" style="white-space: pre;"></div>
+
+
+
+
+
+ <label>自分ポケモン</label>
+ <input type="text" id="num2"  list="pokemonList" placeholder="名前を入力">
+ <div id="result2" style="white-space: pre;"></div>
+
+
+
+
+
+ <datalist id="pokemonList"></datalist>
+ <script>
+   let allData = [];      // ポケモン用
+ 
+
+   // JSON読み込み
+   fetch("data.json")
+    .then(res => res.json())
+    .then(data => {
+      allData = data;
+
+      const list = document.getElementById("pokemonList");
+
+      data.forEach(pokemon => {
+        const option = document.createElement("option");
+        option.value = pokemon.name;
+        list.appendChild(option);
+      });
+    });
+
+    let moveData = [];
+
+   fetch("move.json")
+  .then(res => res.json())
+  .then(data => {
+    moveData = data;
+    console.log(moveData); // ←確認
+  });
+
+   function hiraToKata(str) {
+     return str.replace(/[\u3041-\u3096]/g, function(match) {
+       return String.fromCharCode(match.charCodeAt(0) + 0x60);
+     });
+   }
+
+   // 表示の変更コード
+   function formatPokemon(p) {
+    return `
+   名前：${p.name}
+   タイプ：${p.types.join(" / ")}
+   種族値：
+    HP：${p.base_stats[0]}
+    攻撃：${p.base_stats[1]}
+    防御：${p.base_stats[2]}
+    特攻：${p.base_stats[3]}
+    特防：${p.base_stats[4]}
+    素早さ：${p.base_stats[5]}
+   特性：${p.abilities.join(" / ")}
+   `;
+   }
+
+   // すぐに反映してくれるコード
+   function setupAutoSearch(inputId, resultId) {
+    const input = document.getElementById(inputId);
+    const result = document.getElementById(resultId);
+
+    input.addEventListener("input", () => {
+      const value = input.value;
+
+      const inputValue = hiraToKata(value);
+      const found = allData.find(p => p.name === inputValue);
+
+      if (found) {
+        result.textContent = formatPokemon(found);
+
+        if (inputId === "num2") {
+        createMoveButtons(found.name);
+        }
+
+      }else {
+        result.textContent = "見つかりません";
+      }
+    });
+   }
+
+   // 相手と自分の両方に反映
+   setupAutoSearch("num1", "result1");
+   setupAutoSearch("num2", "result2");
+ </script>
+
+
+
+
+
+ <label>持ち物</label>
+ <div class="button-group" id="num3"></div>
+ <script>
+   let itemData = [];
+
+   // item.jsonを読み込む
+   fetch("item.json")
+     .then(res => res.json())
+     .then(data => {
+       itemData = data;
+       createItemButtons();
+     });
+
+   // ボタン作る
+   function createItemButtons() {
+    const container = document.getElementById("num3");
+
+    // 「なし」ボタンを最初に作る！最初はここが選択されている
+    const noneBtn = document.createElement("div");
+    noneBtn.className = "toggle-btn active"; 
+    noneBtn.textContent = "なし";
+    noneBtn.addEventListener("click", () => {
+      document.querySelectorAll("#num3 .toggle-btn").forEach(b => {
+        b.classList.remove("active");
+      });
+      noneBtn.classList.add("active");
+    });
+
+    container.appendChild(noneBtn);
+
+    // JSONのアイテムをボタンにする
+    itemData.forEach(item => {
+      const btn = document.createElement("div");
+      btn.className = "toggle-btn";
+      btn.textContent = item.name;
+      btn.dataset.value = item.name; 
+
+      btn.addEventListener("click", () => {
+        // 全部OFF
+        document.querySelectorAll("#num3 .toggle-btn").forEach(b => {
+          b.classList.remove("active");
+        });
+
+        // 自分だけON
+        btn.classList.add("active");
+      });
+
+      container.appendChild(btn);
+    });
+   }
+   const selected = document.querySelector("#num3 .active");
+
+   if (selected) {
+    console.log(selected.dataset.value); 
+    // "none" or "こだわりスカーフ" など
+   }
+ </script>
+
+
+
+
+
+ <label>性格補正</label>
+ <div class="button-group" id="num4">
+   <div class="toggle-btn active" data-value="off">なし</div>
+   <div class="toggle-btn" data-value="on">あり</div>
+ </div>
+ <script>
+   document.getElementById("num4").addEventListener("click", (e) => {
+    if (!e.target.classList.contains("toggle-btn")) return;
+
+    document.querySelectorAll("#num4 .toggle-btn").forEach(b => {
+      b.classList.remove("active");
+    });
+
+    e.target.classList.add("active");
+   });
+ </script>
+
+
+
+
+ <label>変化技</label>
+ <div class="button-group" id="num5"></div>
+ <script>
+ function createMoveButtons(pokemonName) {
+  const container = document.getElementById("num5");
+
+  // 🔽 毎回リセット（超重要）
+  container.innerHTML = "";
+
+  // 🔽 「なし」ボタン
+  const noneBtn = document.createElement("div");
+  noneBtn.className = "toggle-btn active";
+  noneBtn.textContent = "なし";
+  noneBtn.dataset.value = "none";
+
+  noneBtn.addEventListener("click", () => {
+    document.querySelectorAll("#num5 .toggle-btn").forEach(b => {
+      b.classList.remove("active");
+    });
+    noneBtn.classList.add("active");
+  });
+
+  container.appendChild(noneBtn);
+
+  // 🔽 該当技を探す
+  const moves = moveData.moves.filter(move =>
+  move.pokemon.includes(pokemonName)
+ );
+
+  // 🔽 ボタン生成
+  moves.forEach(move => {
+    const btn = document.createElement("div");
+    btn.className = "toggle-btn";
+    btn.textContent = move.name;
+    btn.dataset.value = move.name;
+
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#num5 .toggle-btn").forEach(b => {
+        b.classList.remove("active");
+      });
+      btn.classList.add("active");
+    });
+
+    container.appendChild(btn);
+  });
+   }
+  // 初期状態で「なし」だけ表示
+  createMoveButtons("");
+ </script>
+ 
+
+
+
+
+
+
+<label>天気(未実装)
+</label>
+<div class="button-group" id="num6"></div>
+<script>
+let weatherData = [];
+
+fetch("weather.json")
+  .then(res => res.json())
+  .then(data => {
+    weatherData = data;
+    createWeatherButtons();
+  });
+  function createWeatherButtons() {
+  const container = document.getElementById("num6");
+
+  container.innerHTML = "";
+
+  // 🔽 なしボタン
+  const noneBtn = document.createElement("div");
+  noneBtn.className = "toggle-btn active";
+  noneBtn.textContent = "なし";
+  noneBtn.dataset.value = "none";
+
+  noneBtn.addEventListener("click", () => {
+    document.querySelectorAll("#num6 .toggle-btn").forEach(b => {
+      b.classList.remove("active");
+    });
+    noneBtn.classList.add("active");
+  });
+
+  container.appendChild(noneBtn);
+
+  // 🔽 JSONから生成（ここがポイント）
+  weatherData.weather.forEach(w => {
+    const btn = document.createElement("div");
+    btn.className = "toggle-btn";
+    btn.textContent = w.name;
+    btn.dataset.value = w.type;
+
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#num6 .toggle-btn").forEach(b => {
+        b.classList.remove("active");
+      });
+      btn.classList.add("active");
+    });
+
+    container.appendChild(btn);
+   });
+   }
+ </script>
+
+
+
+
+
+ <label>フィールド(未実装)</label>
+ <div class="button-group" id="num7"></div>
+ <script>
+  let fieldData = [];
+
+ fetch("field.json")
+  .then(res => res.json())
+  .then(data => {
+    fieldData = data;
+    createFieldButtons();
+  });
+
+  function createFieldButtons() {
+  const container = document.getElementById("num7");
+
+  container.innerHTML = "";
+
+  // 🔽 なし
+  const noneBtn = document.createElement("div");
+  noneBtn.className = "toggle-btn active";
+  noneBtn.textContent = "なし";
+  noneBtn.dataset.value = "none";
+
+  noneBtn.addEventListener("click", () => {
+    document.querySelectorAll("#num7 .toggle-btn").forEach(b => {
+      b.classList.remove("active");
+    });
+    noneBtn.classList.add("active");
+  });
+
+  container.appendChild(noneBtn);
+
+  // 🔽 JSONから生成
+  fieldData.field_states.forEach(f => {
+    const btn = document.createElement("div");
+    btn.className = "toggle-btn";
+    btn.textContent = f.name;
+    btn.dataset.value = f.name;
+
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#num7 .toggle-btn").forEach(b => {
+        b.classList.remove("active");
+      });
+      btn.classList.add("active");
+    });
+
+    container.appendChild(btn);
+  });
+}
+
+ function getField() {
+  const selected = document.querySelector("#num7 .active");
+  return selected ? selected.dataset.value : "none";
+}
+ </script>
+
+
+
+
+
+ <button id="calcBtn" class="calc-btn">計算する</button>
+ <div id="calcResult" class="result"></div>
+ <style>
+.calc-btn {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #4CAF50, #2e7d32);
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.calc-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.calc-btn:active {
+  transform: scale(0.98);
+}
+ </style>
+
+ <script>
+   function calcSpeedStat(base, ev, nature) {
+     const level = 50;
+     const iv = 31;
+
+    let stat = Math.floor(
+      ((base * 2 + iv + Math.floor(ev / 4)) * level) / 100 + 5
+    );
+
+    return Math.floor(stat * nature);
+   }
+
+
+   function getEnemySpeed(pokemon) {
+     return calcSpeedStat(pokemon.base_stats[5], 252, 1.1);
+   }
+
+   function getItemMultiplier() {
+    const selected = document.querySelector("#num3 .active");
+   if (!selected) return 1;
+
+   if (selected.dataset.value === "こだわりスカーフ") return 1.5;
+
+   return 1;
+   }
+
+   function getNatureMultiplier() {
+   const selected = document.querySelector("#num4 .active");
+   if (!selected) return 1;
+
+   return selected.dataset.value === "on" ? 1.1 : 1;
+   }
+
+   function getMoveMultiplier() {
+    const selected = document.querySelector("#num5 .active");
+    if (!selected) return 1;
+
+    const move = moveData.moves.find(m => m.name === selected.dataset.value);
+    if (!move) return 1;
+
+    if (move.speed_multiplier) return move.speed_multiplier;
+
+    if (move.speed_rank) {
+    return (2 + move.speed_rank) / 2;
+   }
+
+   return 1;
+   }
+
+   function findRequiredEV(baseSpeed, targetSpeed) {
+   for (let ev = 0; ev <= 252; ev += 4) {
+    const mySpeed = calcSpeedStat(baseSpeed, ev, getNatureMultiplier())
+      * getItemMultiplier()
+      * getMoveMultiplier();
+
+    if (Math.floor(mySpeed) >= targetSpeed) {
+      return ev;
+    }
+   }
+   return "無理";
+   }
+
+   ["num3","num4","num5"].forEach(id => {
+   document.getElementById(id).addEventListener("click", () => {
+    document.getElementById("calcBtn").click();
+   });
+   });
+
+
+   document.getElementById("calcBtn").addEventListener("click", () => {
+   const enemyName = hiraToKata(document.getElementById("num1").value);
+   const myName = hiraToKata(document.getElementById("num2").value);
+
+   const enemy = allData.find(p => p.name === enemyName);
+   const me = allData.find(p => p.name === myName);
+
+   const resultBox = document.getElementById("calcResult");
+
+   if (!enemy || !me) {
+    resultBox.textContent = "ポケモンを正しく入力してください";
+    return;
+   }
+
+   // 🔽 相手最速
+   const enemySpeed = getEnemySpeed(enemy);
+
+   // 🔽 必要努力値
+   const ev = findRequiredEV(me.base_stats[5], enemySpeed);
+
+   resultBox.textContent =
+    `相手の素早さ：${enemySpeed}\n必要努力値：${ev}`;
+   });
+ </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</body>
+</html>

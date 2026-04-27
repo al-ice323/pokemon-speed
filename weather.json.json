@@ -1,0 +1,38 @@
+{
+  "weather": [
+    {
+      "name": "あめ状態",
+      "type": "rain",
+      "effects": {
+        "water_type_power": 1.5,
+        "fire_type_power": 0.5,
+        "additional_effects": []
+      }
+    },
+    {
+      "name": "にほんばれ状態",
+      "type": "sunny",
+      "effects": {
+        "fire_type_power": 1.5,
+        "water_type_power": 0.5,
+        "additional_effects": []
+      }
+    },
+    {
+      "name": "すなあらし状態",
+      "type": "sandstorm",
+      "effects": {
+        "damage_per_turn": "max_hp/16",
+        "immune_types": ["いわ", "じめん", "はがね"],
+        "rock_sp_def_multiplier": 1.5
+      }
+    },
+    {
+      "name": "ゆき状態",
+      "type": "snow",
+      "effects": {
+        "ice_defense_multiplier": 1.5
+      }
+    }
+  ]
+}
