@@ -1,0 +1,11 @@
+[
+  {
+    "name": "こだわりスカーフ",
+    "category": "もちもの",
+    "effect": {
+      "speed_multiplier": 1.5,
+      "move_restriction": true,
+      "description": "素早さが1.5倍になるが、最初に選んだ技しか出せなくなる"
+    }
+  }
+]
